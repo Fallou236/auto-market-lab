@@ -4,12 +4,12 @@ import pandas as pd
 import streamlit as st
 
 from utils.config import RAW_DIR, SOURCES
-from utils.ui import thousands
+from utils.ui import page_header, thousands
 
-st.title("Web Scraper raw data")
-st.write(
+page_header(
+    "Collect", "Web Scraper raw data",
     "These files were collected with the Web Scraper Chrome extension and are kept exactly as exported, "
-    "without any cleaning."
+    "without any cleaning.",
 )
 
 tabs = st.tabs([s["label"] for s in SOURCES.values()])

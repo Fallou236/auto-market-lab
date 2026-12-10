@@ -5,12 +5,11 @@ import streamlit as st
 from utils.config import SOURCES
 from utils.db import save_scraped
 from utils.scrapers import scrape_pages
-from utils.ui import section, thousands
+from utils.ui import kpi_card, page_header, section, thousands
 
-st.title("Scrape listings")
-st.write("Choose a website and the pages to collect. Each page holds about 20 ads.")
+page_header("Collect", "Scrape listings", "Choose a website and the pages to collect. Each page holds about 20 ads.")
 
-with st.container(border=True):
+with st.container(border=True, key="card_scrape"):
     c1, c2, c3 = st.columns([1.4, 1, 1], vertical_alignment="bottom")
     with c1:
         source = st.segmented_control(
@@ -57,9 +56,13 @@ if "scrape_result" in st.session_state:
     src, a, b, df, failed, seconds = st.session_state["scrape_result"]
     section("Result", f"{SOURCES[src]['label']}, pages {a} to {b}")
     m1, m2, m3 = st.columns(3)
-    m1.metric("Ads collected", thousands(len(df)))
-    m2.metric("Pages", b - a + 1)
-    m3.metric("Time", f"{seconds:.0f} s")
+    with m1:
+        kpi_card("database", "Ads collected", thousands(len(df)), tone="primary")
+    with m2:
+        kpi_card("pages", "Pages", b - a + 1, tone="teal")
+    with m3:
+        kpi_card("clock", "Time", f"{seconds:.0f} s", tone="blue")
+    st.write("")
     if failed:
         st.warning(f"These pages could not be loaded: {', '.join(map(str, failed))}. Try them again.")
     if df.empty:

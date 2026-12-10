@@ -5,10 +5,10 @@ import streamlit as st
 
 from utils.config import SOURCES
 from utils.db import load_table
-from utils.ui import PLOTLY_CONFIG, SERIES, compact_fcfa, section, style_fig, thousands
+from utils.ui import PLOTLY_CONFIG, SERIES, compact_fcfa, kpi_card, page_header, section, style_fig, thousands
 
-st.title("Dashboard")
-st.write("Cleaned data collected with Selenium. Use the filters to narrow the listings; every chart follows them.")
+page_header("Analyse", "Dashboard",
+            "Cleaned data collected with Selenium. Use the filters to narrow the listings; every chart follows them.")
 
 source = st.segmented_control(
     "Source", options=list(SOURCES), format_func=lambda k: SOURCES[k]["label"],
@@ -19,7 +19,7 @@ df = load_table(cfg["clean_table"])
 gear_col = "transmission" if source == "dakar_auto" else "gearbox"
 
 # ---------- filters, one row ----------
-with st.container(border=True):
+with st.container(border=True, key="card_filters"):
     f1, f2, f3, f4 = st.columns([1.5, 1.1, 1.1, 1.3], gap="medium")
     brands = df["brand"].value_counts().index.tolist()
     with f1:
@@ -45,12 +45,16 @@ if data.empty:
     st.stop()
 
 # ---------- headline numbers ----------
-with st.container(border=True):
-    k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Listings", thousands(len(data)), f"{len(data) / len(df):.0%} of the source", delta_color="off", delta_arrow="off")
-    k2.metric("Median price", compact_fcfa(data["price"].median()))
-    k3.metric("Median mileage", f"{thousands(data['mileage'].median())} km")
-    k4.metric("Median year", int(data["year"].median()))
+k1, k2, k3, k4 = st.columns(4)
+with k1:
+    kpi_card("database", "Listings", thousands(len(data)), badge=f"{len(data) / len(df):.0%} of the source", tone="primary")
+with k2:
+    kpi_card("price", "Median price", compact_fcfa(data["price"].median()), tone="teal")
+with k3:
+    kpi_card("gauge", "Median mileage", f"{thousands(data['mileage'].median())} km", tone="blue")
+with k4:
+    kpi_card("calendar", "Median year", int(data["year"].median()), tone="violet")
+st.write("")
 
 GEAR_COLORS = {"Automatique": SERIES[0], "Manuelle": SERIES[1]}
 
@@ -71,14 +75,14 @@ def bar_counts(series, top=10, label="Listings"):
 
 # ---------- row 1 ----------
 c1, c2 = st.columns(2, gap="large")
-with c1:
+with c1, st.container(border=True, key="card_brands"):
     section("Most listed brands", "Top 10 by number of ads")
     st.plotly_chart(bar_counts(data["brand"]), config=PLOTLY_CONFIG, width="stretch")
-with c2:
+with c2, st.container(border=True, key="card_prices"):
     section("How prices are spread", "Number of ads per price band")
     cap = data["price"].quantile(0.99)
     fig = px.histogram(data[data["price"] <= cap], x="price", nbins=40, color_discrete_sequence=[SERIES[0]])
-    fig.update_traces(marker_line_color="#F3F5F8", marker_line_width=2,
+    fig.update_traces(marker_line_color="#FFFFFF", marker_line_width=2,
                       hovertemplate="Price %{x}<br>Ads: %{y:,}<extra></extra>")
     fig.update_xaxes(title="Price (FCFA)", tickformat="~s")
     fig.update_yaxes(title="Ads")
@@ -87,7 +91,7 @@ with c2:
 
 # ---------- row 2 ----------
 c3, c4 = st.columns(2, gap="large")
-with c3:
+with c3, st.container(border=True, key="card_year"):
     section("Median price by model year", "Years with at least 5 ads")
     by_year = data.groupby("year")["price"].agg(["median", "count"]).reset_index()
     by_year = by_year[by_year["count"] >= 5]
@@ -101,7 +105,7 @@ with c3:
     fig.update_yaxes(title="Median price (FCFA)", tickformat="~s", rangemode="tozero")
     fig.update_layout(hovermode="x")
     st.plotly_chart(style_fig(fig), config=PLOTLY_CONFIG, width="stretch")
-with c4:
+with c4, st.container(border=True, key="card_scatter"):
     section("Price against mileage", "Each dot is one ad, coloured by gearbox")
     sample = data[(data["price"] <= cap) & (data["mileage"] <= data["mileage"].quantile(0.99))]
     sample = sample.sample(min(len(sample), 3000), random_state=1)
@@ -123,19 +127,19 @@ with c4:
 # ---------- row 3 ----------
 c5, c6 = st.columns(2, gap="large")
 if source == "dakar_auto":
-    with c5:
+    with c5, st.container(border=True, key="card_category"):
         section("Vehicle categories")
         st.plotly_chart(bar_counts(data["category"]), config=PLOTLY_CONFIG, width="stretch")
-    with c6:
+    with c6, st.container(border=True, key="card_fuel"):
         section("Fuel type")
         st.plotly_chart(bar_counts(data["fuel"]), config=PLOTLY_CONFIG, width="stretch")
         section("Condition")
         st.plotly_chart(bar_counts(data["condition"]), config=PLOTLY_CONFIG, width="stretch")
 else:
-    with c5:
+    with c5, st.container(border=True, key="card_region"):
         section("Region of sale")
         st.plotly_chart(bar_counts(data["region"]), config=PLOTLY_CONFIG, width="stretch")
-    with c6:
+    with c6, st.container(border=True, key="card_brandprice"):
         section("Median price by brand", "Brands with at least 5 ads")
         by_brand = data.groupby("brand")["price"].agg(["median", "count"])
         by_brand = by_brand[by_brand["count"] >= 5].sort_values("median").tail(10)
@@ -151,20 +155,21 @@ else:
                         width="stretch")
 
 # ---------- table ----------
-section("Listings", f"{thousands(len(data))} ads match the filters")
-column_config = {
-    "price": st.column_config.NumberColumn("price (FCFA)", format="localized"),
-    "mileage": st.column_config.NumberColumn("mileage (km)", format="localized"),
-    "year": st.column_config.NumberColumn(format="%d"),
-    "reference": st.column_config.NumberColumn(format="%d"),
-    "image_url": st.column_config.ImageColumn("image", width="small"),
-    "url": st.column_config.LinkColumn("ad", display_text="Open"),
-}
-show = data.copy()
-if "image_url" in show:
-    show = show[["image_url"] + [c for c in show.columns if c != "image_url"]]
-st.dataframe(show, hide_index=True, width="stretch", height=440, column_config=column_config)
-st.download_button(
-    "Download the filtered data", data.to_csv(index=False).encode("utf-8"),
-    file_name=f"{cfg['clean_table']}_filtered.csv", mime="text/csv", icon=":material/download:",
-)
+with st.container(border=True, key="card_table"):
+    section("Listings", f"{thousands(len(data))} ads match the filters")
+    column_config = {
+        "price": st.column_config.NumberColumn("price (FCFA)", format="localized"),
+        "mileage": st.column_config.NumberColumn("mileage (km)", format="localized"),
+        "year": st.column_config.NumberColumn(format="%d"),
+        "reference": st.column_config.NumberColumn(format="%d"),
+        "image_url": st.column_config.ImageColumn("image", width="small"),
+        "url": st.column_config.LinkColumn("ad", display_text="Open"),
+    }
+    show = data.copy()
+    if "image_url" in show:
+        show = show[["image_url"] + [c for c in show.columns if c != "image_url"]]
+    st.dataframe(show, hide_index=True, width="stretch", height=440, column_config=column_config)
+    st.download_button(
+        "Download the filtered data", data.to_csv(index=False).encode("utf-8"),
+        file_name=f"{cfg['clean_table']}_filtered.csv", mime="text/csv", icon=":material/download:",
+    )

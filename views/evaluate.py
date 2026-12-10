@@ -1,11 +1,12 @@
 import streamlit as st
 
 from utils.config import GOOGLE_FORM_URL, KOBO_URL
+from utils.ui import page_header
 
-st.title("Evaluate the app")
-st.write(
+page_header(
+    "Feedback", "Evaluate the app",
     "Tell us how the app worked for you. The questionnaire is the same on both platforms and takes about "
-    "five minutes; fill in only one of them."
+    "five minutes; fill in only one of them.",
 )
 
 forms = [
@@ -15,8 +16,8 @@ forms = [
      "Quick to fill in from a browser, with a Google account or without."),
 ]
 cols = st.columns(2, gap="large")
-for col, (name, url, icon, text) in zip(cols, forms):
-    with col, st.container(border=True):
+for i, (col, (name, url, icon, text)) in enumerate(zip(cols, forms)):
+    with col, st.container(border=True, key=f"card_form_{i}"):
         st.subheader(name)
         st.write(text)
         ready = "REPLACE_ME" not in url
