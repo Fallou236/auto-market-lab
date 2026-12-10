@@ -29,8 +29,6 @@ database/cars.db            SQLite database: tables dakar_auto and gaaraas (clea
 data/clean/                 clean data as CSV
 data/raw_webscraper/        raw exports of Web Scraper (dakar_auto_webscraper.csv, gaaraas_webscraper.csv)
 notebooks/                  scraping and cleaning with Selenium only (one notebook per source, made for Google Colab)
-webscraper/                 the two Web Scraper sitemaps (JSON)
-forms/                      Kobo form (XLSForm) and Google Apps Script that builds the Google form
 ```
 
 ## Data pipeline
