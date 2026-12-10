@@ -1,0 +1,28 @@
+[theme]
+base = "light"
+primaryColor = "#1E5FBF"
+backgroundColor = "#F3F5F8"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1C2633"
+borderColor = "#DDE2E8"
+showWidgetBorder = true
+baseRadius = "0.5rem"
+font = "Public Sans:https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap"
+headingFont = "Archivo:https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&display=swap"
+headingFontWeights = [750, 700, 650, 600, 600, 600]
+metricValueFontWeight = 650
+
+[theme.sidebar]
+backgroundColor = "#1C2633"
+secondaryBackgroundColor = "#26323F"
+textColor = "#E8ECF1"
+borderColor = "#34414F"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
