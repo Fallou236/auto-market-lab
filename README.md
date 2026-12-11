@@ -3,7 +3,7 @@
 Final project of the Data Collection course: web scraping, data cleaning and a Streamlit application
 built on car listings from two Senegalese websites.
 
-**Author:** Fallou Diouck
+**Author:** Fallou Diouck - Master 2 Software Engineering and Artificiel Intelligence (Ecole Polytechnique de Thies) - Msc Data Science (AIMS Senegal)
 
 | Source | Pages | Variables |
 |---|---|---|
